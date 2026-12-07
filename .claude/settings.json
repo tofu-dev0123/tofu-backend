@@ -1,16 +1,20 @@
 {
-  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "_generated": "conventions",
   "permissions": {
     "allow": [
-      "Bash(git status)",
       "Bash(git status:*)",
-      "Bash(git diff)",
       "Bash(git diff:*)",
-      "Bash(git log)",
       "Bash(git log:*)",
+      "Bash(git branch:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(git status)",
+      "Bash(git diff)",
+      "Bash(git log)",
       "Bash(git show:*)",
       "Bash(git branch)",
-      "Bash(git branch:*)",
       "Bash(git remote -v)",
       "Bash(git fetch:*)",
       "Bash(git stash list)",
@@ -30,17 +34,34 @@
       "Bash(docker compose ps)",
       "Bash(docker compose ps:*)",
       "Bash(docker compose logs:*)",
-      "Bash(gh issue list:*)",
-      "Bash(gh issue view:*)",
-      "Bash(gh pr list:*)",
-      "Bash(gh pr view:*)",
       "Bash(gh api:*)",
       "Bash(scripts/check.sh)",
       "Bash(./scripts/check.sh)",
+      "Bash(scripts/check)",
+      "Bash(./scripts/check)",
       "Bash(gh label list:*)",
       "Bash(gh repo view:*)"
     ],
     "deny": [
+      "Read(**/.env)",
+      "Edit(**/.env)",
+      "Bash(rm -rf:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(gh repo delete:*)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/.synced.json)",
+      "Edit(./.claude/hooks/**)",
+      "Edit(./.claude/rules/shared/**)",
+      "Edit(./.github/ISSUE_TEMPLATE/**)",
+      "Edit(./.claude/settings.local.json)",
+      "Edit(./.claude/.gitignore)",
+      "Edit(./.claude/skills/release/**)",
+      "Edit(./.claude/skills/feature/**)",
+      "Edit(./.claude/skills/bugfix/**)",
+      "Edit(./.claude/skills/implement/**)",
+      "Edit(./.claude/agents/reviewer.md)",
       "Read(./.env)",
       "Read(./.env.production)"
     ]
@@ -48,11 +69,33 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "fp=$(jq -r '.tool_input.file_path // empty'); base=$(basename \"$fp\"); case \"$base\" in .env.example|.env.local) exit 0 ;; .env|.env.*) echo \"Writes to $base are blocked. Allowed: .env.example, .env.local\" >&2; exit 2 ;; esac; exit 0"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-coauthor.sh"
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/generated-guard.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/env-guard.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-branch.sh develop main"
           }
         ]
       },
@@ -66,12 +109,23 @@
         ]
       }
     ],
-    "Stop": [
+    "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "osascript -e 'display notification \"Claude Code\" with title \"Task complete\" sound name \"Glass\"' 2>/dev/null || true"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/sync-check.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/run-format.sh"
           }
         ]
       }
