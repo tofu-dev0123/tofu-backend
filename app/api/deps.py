@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.services.account_service import AccountService
 from app.services.auth_service import AuthService
+from app.services.book_service import BookService
 from app.services.image_service import ImageService
 from app.services.post_service import PostService
 from app.services.product_service import ProductService
@@ -22,6 +23,10 @@ def get_account_service(db: Session = Depends(get_db)) -> AccountService:
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
     return AuthService(db)
+
+
+def get_book_service(db: Session = Depends(get_db)) -> BookService:
+    return BookService(db)
 
 
 def get_image_service(db: Session = Depends(get_db)) -> ImageService:

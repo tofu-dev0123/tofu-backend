@@ -20,6 +20,9 @@ class Message:
     PRODUCT_CREATE_SUCCESS = "プロダクトを作成しました"
     PRODUCT_UPDATE_SUCCESS = "プロダクトを更新しました"
     PRODUCT_DELETE_SUCCESS = "プロダクトを削除しました"
+    BOOK_CREATE_SUCCESS = "書籍を作成しました"
+    BOOK_UPDATE_SUCCESS = "書籍を更新しました"
+    BOOK_DELETE_SUCCESS = "書籍を削除しました"
 
 
 class ErrorMessage:
@@ -109,7 +112,24 @@ class ErrorMessage:
     PRODUCT_ID_REQUIRED = "プロダクトIDは必須項目です"
     MIN_PRODUCT_ID = f"プロダクトIDは{Constant.MIN_PRODUCT_ID}以上の整数で指定してください"
 
-    # 表示順（年表・プロダクト共通）
+    # 書籍関連
+    BOOK_TITLE_REQUIRED = "タイトルは必須項目です"
+    BOOK_TITLE_MAX_LENGTH = (
+        f"タイトルは{Constant.MAX_BOOK_TITLE_LENGTH}文字以内で入力してください"
+    )
+    BOOK_AUTHOR_MAX_LENGTH = (
+        f"著者は{Constant.MAX_BOOK_AUTHOR_LENGTH}文字以内で入力してください"
+    )
+    COVER_URL_MAX_LENGTH = (
+        f"表紙画像URLは{Constant.MAX_COVER_URL_LENGTH}文字以内で入力してください"
+    )
+    BOOK_COMMENT_MAX_LENGTH = (
+        f"感想は{Constant.MAX_BOOK_COMMENT_LENGTH}文字以内で入力してください"
+    )
+    BOOK_ID_REQUIRED = "書籍IDは必須項目です"
+    MIN_BOOK_ID = f"書籍IDは{Constant.MIN_BOOK_ID}以上の整数で指定してください"
+
+    # 表示順（年表・プロダクト・書籍共通）
     SORT_ORDER_MIN = (
         f"表示順は{Constant.MIN_SORT_ORDER}以上の整数で指定してください"
     )
@@ -141,6 +161,7 @@ class ErrorMessage:
     NOT_EXIST = "指定した記事が存在しません"
     TIMELINE_NOT_EXIST = "指定した年表が存在しません"
     PRODUCT_NOT_EXIST = "指定したプロダクトが存在しません"
+    BOOK_NOT_EXIST = "指定した書籍が存在しません"
     PROFILE_NOT_EXIST = "プロフィールが存在しません"
     NOT_EXIST_ON_STORAGE = "ストレージに対象ファイルが存在しません"
     BAD_REQUEST_OF_THUMBNAIL = (
