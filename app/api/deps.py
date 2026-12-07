@@ -10,6 +10,7 @@ from app.services.product_service import ProductService
 from app.services.profile_service import ProfileService
 from app.services.timeline_service import TimelineService
 from app.services.public.about_service import PublicAboutService
+from app.services.public.book_service import PublicBookService
 from app.services.public.post_service import PublicPostService
 from app.services.public.product_service import PublicProductService
 
@@ -54,6 +55,10 @@ def get_timeline_service(db: Session = Depends(get_db)) -> TimelineService:
 
 def get_public_about_service(db: Session = Depends(get_db)) -> PublicAboutService:
     return PublicAboutService(db)
+
+
+def get_public_book_service(db: Session = Depends(get_db)) -> PublicBookService:
+    return PublicBookService(db)
 
 
 def get_public_post_service(db: Session = Depends(get_db)) -> PublicPostService:
