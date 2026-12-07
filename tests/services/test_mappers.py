@@ -2,6 +2,8 @@ from unittest.mock import Mock
 from app.services.mappers import (
     to_tag,
     to_product,
+    to_book,
+    to_public_book,
     to_timeline,
     to_profile,
     parse_tags,
@@ -51,6 +53,46 @@ def test_to_product():
         Tag(tag_id=10, name="Python", slug="python"),
         Tag(tag_id=20, name="Go", slug="go"),
     ]
+
+
+def _mock_book() -> Mock:
+    book = Mock()
+    book.book_id = 1
+    book.title = "title"
+    book.author = "著者"
+    book.cover_url = None
+    book.comment = "感想"
+    book.is_recommended = True
+    book.published = False
+    book.sort_order = 3
+    book.tags = [_mock_tag(10, "Python", "python")]
+    return book
+
+
+# to_book: タグ・公開フラグを含めて書籍モデルをスキーマに変換する
+def test_to_book():
+    result = to_book(_mock_book())
+
+    assert result.book_id == 1
+    assert result.title == "title"
+    assert result.author == "著者"
+    assert result.cover_url is None
+    assert result.comment == "感想"
+    assert result.is_recommended is True
+    assert result.published is False
+    assert result.sort_order == 3
+    assert result.tags == [Tag(tag_id=10, name="Python", slug="python")]
+
+
+# to_public_book: 公開フラグを含めずに書籍モデルをスキーマに変換する
+def test_to_public_book():
+    result = to_public_book(_mock_book())
+
+    assert result.book_id == 1
+    assert result.is_recommended is True
+    assert result.sort_order == 3
+    assert result.tags == [Tag(tag_id=10, name="Python", slug="python")]
+    assert "published" not in result.model_dump()
 
 
 # to_timeline: 年表モデルをスキーマに変換する

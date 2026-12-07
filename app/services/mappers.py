@@ -2,11 +2,13 @@
 
 from app.models.tag import Tag as TagModel
 from app.models.product import Product as ProductModel
+from app.models.book import Book as BookModel
 from app.models.timeline import Timeline as TimelineModel
 from app.models.profile import Profile as ProfileModel
 from app.schemas.tag import Tag
 from app.schemas.image import Image
 from app.schemas.product import Product
+from app.schemas.book import Book, PublicBook
 from app.schemas.timeline import Timeline
 from app.schemas.profile import ProfileResponse
 
@@ -29,6 +31,33 @@ def to_product(product: ProductModel) -> Product:
         published=product.published,
         sort_order=product.sort_order,
         tags=[to_tag(tag) for tag in product.tags],
+    )
+
+
+def to_book(book: BookModel) -> Book:
+    return Book(
+        book_id=book.book_id,
+        title=book.title,
+        author=book.author,
+        cover_url=book.cover_url,
+        comment=book.comment,
+        is_recommended=book.is_recommended,
+        published=book.published,
+        sort_order=book.sort_order,
+        tags=[to_tag(tag) for tag in book.tags],
+    )
+
+
+def to_public_book(book: BookModel) -> PublicBook:
+    return PublicBook(
+        book_id=book.book_id,
+        title=book.title,
+        author=book.author,
+        cover_url=book.cover_url,
+        comment=book.comment,
+        is_recommended=book.is_recommended,
+        sort_order=book.sort_order,
+        tags=[to_tag(tag) for tag in book.tags],
     )
 
 

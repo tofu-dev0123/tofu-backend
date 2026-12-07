@@ -54,5 +54,13 @@ class Constant:
     MAX_LINK_URL_LENGTH = 500
     MIN_PRODUCT_ID = 1
 
-    # 表示順（年表・プロダクト共通）
+    # 書籍関連
+    MAX_BOOK_TITLE_LENGTH = 255
+    MAX_BOOK_AUTHOR_LENGTH = 255
+    MAX_COVER_URL_LENGTH = 500
+    MAX_BOOK_COMMENT_LENGTH = 2000
+    MIN_BOOK_ID = 1
+    PUBLIC_RECENT_BOOK_LIMIT = 5
+
+    # 表示順（年表・プロダクト・書籍共通）
     MIN_SORT_ORDER = 0
