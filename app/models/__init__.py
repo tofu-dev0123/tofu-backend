@@ -7,6 +7,8 @@ from app.models.profile import Profile
 from app.models.timeline import Timeline
 from app.models.product import Product
 from app.models.product_tag import ProductTag
+from app.models.book import Book
+from app.models.book_tag import BookTag
 
 __all__ = [
     "User",
@@ -19,4 +21,6 @@ __all__ = [
     "Timeline",
     "Product",
     "ProductTag",
+    "Book",
+    "BookTag",
 ]
