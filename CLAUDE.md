@@ -12,7 +12,9 @@
 - [テストガイドライン](.claude/rules/testing-guidelines.md) — テストの書き方とディレクトリ構成
 - [ログガイドライン](.claude/rules/logging-guidelines.md) — 構造化ログ基盤、レベル方針、request_id、レイヤー別ログ配置
 - [アカウント管理 API](.claude/rules/api-account.md) — アカウント情報変更、パスワード変更、メールアドレス変更
-- [開発フロー](.claude/rules/dev-flow.md) — Issue 駆動の開発フロー（`/feature` `/bugfix` → `/implement` → `/cleanup`）、ラベル、テスト強制 hook
+- [開発フロー](.claude/rules/shared/issue-driven.md) — Issue 駆動の開発フロー（`/feature` `/bugfix` → `/implement` → `/cleanup`）、ラベル、ブランチ名、コミットの type（conventions から配布）
+- [ブランチ運用](.claude/rules/shared/branch-flow.md) — flow-develop（`develop` → `main` の昇格、`/release` でタグ）（conventions から配布）
+- [レビュー観点](.claude/review.md) — `/implement` のレビューで使うリポジトリ固有の観点
 
 ## スタック概要
 
@@ -36,27 +38,16 @@
 
 ## 開発フロー
 
-### ブランチ運用
+ブランチ・コミット・PR の規約は conventions から配布される `.claude/rules/shared/` に従う。
 
-- `develop` を起点にブランチを切る
-- Issue 対応: `feature/issue#<番号>`
-- その他: `feature/<topic>` / `fix/<topic>` / `chore/<topic>`
-- リリース: `release/<バージョン>` → `main` へマージ後タグ付与 (`v<バージョン>`)
-
-### コミット規約
-
-- メッセージは **日本語** で簡潔に書く
-- 1 コミット 1 論理変更
-- `Co-Authored-By: Claude` 行は **付けない**
-
-### PR
-
-- base ブランチは `develop`
-- `🤖 Generated with Claude Code` などの機械生成フッターは **付けない**
+- ブランチ運用: `branch-flow.md`（flow-develop。`develop` から切って `develop` へ PR、`/release` で `develop` → `main` に昇格してタグ `vX.Y.Z`）
+- ブランチ名・コミットの type・ラベル: `issue-driven.md`
+- `develop`・`main` への直接 push は `protect-branch.sh` で止まる
+- コミットは 1 コミット 1 論理変更。`Co-Authored-By: Claude` 行や `🤖 Generated with Claude Code` などの機械生成フッターは **付けない**
 
 ### デプロイ
 
-- **prod デプロイ**: `production` ブランチへ push → `deploy-prod.yml` が GHCR に amd64 イメージを build/push → Cloudflare Tunnel 経由 SSH で box の `docker compose -f docker-compose.production.yml pull && up -d`
+- **prod デプロイ**: `main` へ push（昇格 PR のマージ）→ `deploy-prod.yml` が GHCR に amd64 イメージを build/push → Cloudflare Tunnel 経由 SSH で box の `docker compose -f docker-compose.production.yml pull && up -d`
 - **DB マイグレーション**: deploy から分離。GitHub Actions の `Migrate DB`（`workflow_dispatch`、env=dev/prod 選択）で `alembic upgrade head` を Neon に適用
 - **インフラ (Lightsail)**: `infra/cloudformation/cfn-tofu-lightsail.yaml` を `aws cloudformation deploy`（東京・変更頻度低のため手動）。box の初回セットアップ手順は `infra/README.md`
 
@@ -65,7 +56,8 @@
 - **ローカルアプリ起動**: `docker compose up`（api: http://localhost:8000、db: PostgreSQL 16、localstack: S3 互換）
 - **テスト**: Python パッケージはホストに無いため **必ず Docker 上で実行**
   - 例: `docker compose run --rm api pytest`
-  - push / PR 前は `scripts/check.sh`（pyright + pytest。5432 衝突を回避して実行し、成功を記録）
+  - push / PR 前は `./scripts/check`（中身は `scripts/check.sh`。pyright + pytest。5432 衝突を回避して実行し、成功を記録）
+  - HEAD でチェック未通過の `git push` / `gh pr create` は `require-check.sh` がブロックする。hook は実行前に判定するので、`./scripts/check` と push は **別コマンド** で実行する
 - **型チェック**: `pyright` をホストで実行 (`nix-direnv` 経由で node が提供される)
 - **インフラ検証**: `cfn-lint infra/cloudformation/*.yaml`（CI でも実行）
 

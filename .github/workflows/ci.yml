@@ -1,6 +1,6 @@
 name: CI
 
-# develop への PR で検証を実行する (production へは develop 経由で流れる前提)。
+# develop への PR で検証を実行する (main へは develop からの昇格 PR で流れる前提)。
 # pytest (Docker) / pyright / cfn-lint を実行する。AWS 認証は不要。
 on:
   pull_request:

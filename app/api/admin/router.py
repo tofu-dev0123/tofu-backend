@@ -6,6 +6,7 @@ from app.api.admin.account import router as account_router
 from app.api.admin.profile import router as profile_router
 from app.api.admin.timeline import router as timeline_router
 from app.api.admin.product import router as product_router
+from app.api.admin.book import router as book_router
 
 admin_router = APIRouter(prefix="/admin")
 
@@ -16,3 +17,4 @@ admin_router.include_router(account_router)
 admin_router.include_router(profile_router)
 admin_router.include_router(timeline_router)
 admin_router.include_router(product_router)
+admin_router.include_router(book_router)

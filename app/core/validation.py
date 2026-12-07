@@ -76,4 +76,11 @@ VALIDATION_MESSAGES = {
     ("github_url", "string_too_long"): ErrorMessage.GITHUB_URL_MAX_LENGTH,
     ("product_id", "missing"): ErrorMessage.PRODUCT_ID_REQUIRED,
     ("product_id", "greater_than_equal"): ErrorMessage.MIN_PRODUCT_ID,
+    # 書籍関連
+    ("title", "book_title_too_long"): ErrorMessage.BOOK_TITLE_MAX_LENGTH,
+    ("author", "string_too_long"): ErrorMessage.BOOK_AUTHOR_MAX_LENGTH,
+    ("cover_url", "string_too_long"): ErrorMessage.COVER_URL_MAX_LENGTH,
+    ("comment", "string_too_long"): ErrorMessage.BOOK_COMMENT_MAX_LENGTH,
+    ("book_id", "missing"): ErrorMessage.BOOK_ID_REQUIRED,
+    ("book_id", "greater_than_equal"): ErrorMessage.MIN_BOOK_ID,
 }

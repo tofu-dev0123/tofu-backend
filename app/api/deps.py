@@ -3,12 +3,14 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.services.account_service import AccountService
 from app.services.auth_service import AuthService
+from app.services.book_service import BookService
 from app.services.image_service import ImageService
 from app.services.post_service import PostService
 from app.services.product_service import ProductService
 from app.services.profile_service import ProfileService
 from app.services.timeline_service import TimelineService
 from app.services.public.about_service import PublicAboutService
+from app.services.public.book_service import PublicBookService
 from app.services.public.post_service import PublicPostService
 from app.services.public.product_service import PublicProductService
 
@@ -22,6 +24,10 @@ def get_account_service(db: Session = Depends(get_db)) -> AccountService:
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
     return AuthService(db)
+
+
+def get_book_service(db: Session = Depends(get_db)) -> BookService:
+    return BookService(db)
 
 
 def get_image_service(db: Session = Depends(get_db)) -> ImageService:
@@ -49,6 +55,10 @@ def get_timeline_service(db: Session = Depends(get_db)) -> TimelineService:
 
 def get_public_about_service(db: Session = Depends(get_db)) -> PublicAboutService:
     return PublicAboutService(db)
+
+
+def get_public_book_service(db: Session = Depends(get_db)) -> PublicBookService:
+    return PublicBookService(db)
 
 
 def get_public_post_service(db: Session = Depends(get_db)) -> PublicPostService:

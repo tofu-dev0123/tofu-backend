@@ -12,6 +12,7 @@ from app.services.tag_service import TagService
 from app.services.profile_service import ProfileService
 from app.services.timeline_service import TimelineService
 from app.services.product_service import ProductService
+from app.services.book_service import BookService
 
 
 FIXED_NOW = datetime(2025, 1, 1, 12, 0, 0)
@@ -49,6 +50,16 @@ def product_service(mock_db):
         mock_db,
         product_repo=MagicMock(),
         product_tag_repo=MagicMock(),
+        tag_service=MagicMock(),
+    )
+
+
+@pytest.fixture
+def book_service(mock_db):
+    return BookService(
+        mock_db,
+        book_repo=MagicMock(),
+        book_tag_repo=MagicMock(),
         tag_service=MagicMock(),
     )
 
