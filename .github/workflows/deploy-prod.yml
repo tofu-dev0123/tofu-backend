@@ -1,6 +1,6 @@
 name: Deploy prod
 
-# production ブランチへの push で本番 (Lightsail) へデプロイする。
+# main ブランチへの push (develop → main の昇格 PR のマージ) で本番 (Lightsail) へデプロイする。
 #   1. amd64 イメージを build して GHCR に push (Lightsail は x86_64)
 #   2. Cloudflare Tunnel 経由の SSH で box に入り docker compose を更新
 # validate は PR 時 (ci.yml) で完了済みのため再実行しない (#73)。
@@ -12,7 +12,7 @@ name: Deploy prod
 #   - CF_ACCESS_CLIENT_SECRET: Cloudflare Access サービストークン (Client Secret)
 on:
   push:
-    branches: [production]
+    branches: [main]
 
 concurrency:
   group: deploy-prod
