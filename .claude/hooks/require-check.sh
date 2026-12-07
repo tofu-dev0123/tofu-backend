@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash) hook:
-# feature/* / fix/* ブランチでの git push / gh pr create を、scripts/check.sh が
+# 作業ブランチ（feature/* fix/* docs/* refactor/* chore/*）での git push / gh pr create を、./scripts/check が
 # 現在の HEAD で成功していない場合にブロックする。
 set -uo pipefail
 
@@ -20,7 +20,7 @@ cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
 branch=$(git branch --show-current 2>/dev/null)
 case "$branch" in
-  feature/* | fix/*) ;;
+  feature/* | fix/* | docs/* | refactor/* | chore/*) ;;
   *) exit 0 ;;
 esac
 
@@ -28,7 +28,7 @@ marker=".claude/.last-check"
 head=$(git rev-parse HEAD)
 
 if [ ! -f "$marker" ] || [ "$(cat "$marker")" != "$head" ]; then
-  echo "現在の HEAD ($head) で scripts/check.sh (pytest + pyright) が成功していません。scripts/check.sh を実行してから再試行してください。" >&2
+  echo "現在の HEAD ($head) で ./scripts/check (pytest + pyright) が成功していません。./scripts/check を実行してから再試行してください。" >&2
   exit 2
 fi
 

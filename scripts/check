@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# conventions の issue-driven（/implement）が呼ぶ検証の入口。中身は check.sh（pyright + pytest、.last-check の記録）。
+exec "$(dirname "$0")/check.sh" "$@"

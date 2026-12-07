@@ -28,6 +28,8 @@
       "Bash(gh api:*)",
       "Bash(scripts/check.sh)",
       "Bash(./scripts/check.sh)",
+      "Bash(scripts/check)",
+      "Bash(./scripts/check)",
       "Bash(gh label list:*)",
       "Bash(gh repo view:*)"
     ],
