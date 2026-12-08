@@ -26,12 +26,25 @@ def _book(
     return book
 
 
-def _create_published(repo: BookRepository, count: int) -> list[int]:
-    """公開中の書籍を 1 分ずつ新しくなるように登録し、登録順の ID を返す"""
-    return [
-        repo.create(_book(f"b{i}", created_at=BASE_TIME + timedelta(minutes=i)))
-        for i in range(count)
+def _create_published(repo: BookRepository, sort_orders: list[int]) -> list[int]:
+    """公開中の書籍を 1 分ずつ新しくなるように、指定の sort_order で登録する
+
+    戻り値は表示順（sort_order 昇順）に並べた ID
+    """
+    created = [
+        (
+            sort_order,
+            repo.create(
+                _book(
+                    f"b{i}",
+                    sort_order=sort_order,
+                    created_at=BASE_TIME + timedelta(minutes=i),
+                )
+            ),
+        )
+        for i, sort_order in enumerate(sort_orders)
     ]
+    return [book_id for _, book_id in sorted(created)]
 
 
 def test_create_and_exists_by_id(db):
@@ -61,39 +74,54 @@ def test_find_published_recent_empty(db):
     assert list(repo.find_published_recent(Constant.PUBLIC_RECENT_BOOK_LIMIT)) == []
 
 
-# recent: 公開中がちょうど 5 件なら全件を新しい順に返す
-def test_find_published_recent_exact_limit(db):
+# recent: 登録順ではなく sort_order 昇順（同じ値は book_id 昇順）で並ぶ
+def test_find_published_recent_order(db):
     repo = BookRepository(db)
-    ids = _create_published(repo, Constant.PUBLIC_RECENT_BOOK_LIMIT)
-
-    result = repo.find_published_recent(Constant.PUBLIC_RECENT_BOOK_LIMIT)
-
-    assert [b.book_id for b in result] == list(reversed(ids))
-
-
-# recent: 公開中が 6 件なら新しい 5 件だけ返す
-def test_find_published_recent_over_limit(db):
-    repo = BookRepository(db)
-    ids = _create_published(repo, Constant.PUBLIC_RECENT_BOOK_LIMIT + 1)
-
-    result = repo.find_published_recent(Constant.PUBLIC_RECENT_BOOK_LIMIT)
-
-    assert [b.book_id for b in result] == list(reversed(ids))[
-        : Constant.PUBLIC_RECENT_BOOK_LIMIT
-    ]
-
-
-# recent: 非公開は除外する（最新が非公開でも件数に数えない）
-def test_find_published_recent_excludes_unpublished(db):
-    repo = BookRepository(db)
-    ids = _create_published(repo, Constant.PUBLIC_RECENT_BOOK_LIMIT)
-    repo.create(
-        _book("draft", published=False, created_at=BASE_TIME + timedelta(days=1))
+    a = repo.create(_book("a", sort_order=2, created_at=BASE_TIME))
+    b = repo.create(
+        _book("b", sort_order=0, created_at=BASE_TIME + timedelta(minutes=1))
+    )
+    c = repo.create(
+        _book("c", sort_order=1, created_at=BASE_TIME + timedelta(minutes=3))
+    )
+    d = repo.create(
+        _book("d", sort_order=0, created_at=BASE_TIME + timedelta(minutes=2))
     )
 
     result = repo.find_published_recent(Constant.PUBLIC_RECENT_BOOK_LIMIT)
 
-    assert [b.book_id for b in result] == list(reversed(ids))
+    assert [x.book_id for x in result] == [b, d, c, a]
+
+
+# recent: 公開中がちょうど 5 件なら全件を表示順で返す
+def test_find_published_recent_exact_limit(db):
+    repo = BookRepository(db)
+    ids = _create_published(repo, [3, 0, 4, 1, 2])
+
+    result = repo.find_published_recent(Constant.PUBLIC_RECENT_BOOK_LIMIT)
+
+    assert [b.book_id for b in result] == ids
+
+
+# recent: 公開中が 6 件なら表示順の先頭 5 件だけ返す（表示順が最後の書籍は最新登録でも除く）
+def test_find_published_recent_over_limit(db):
+    repo = BookRepository(db)
+    ids = _create_published(repo, [3, 0, 4, 1, 2, 5])
+
+    result = repo.find_published_recent(Constant.PUBLIC_RECENT_BOOK_LIMIT)
+
+    assert [b.book_id for b in result] == ids[: Constant.PUBLIC_RECENT_BOOK_LIMIT]
+
+
+# recent: 非公開は除外する（表示順が先頭の非公開も件数に数えない）
+def test_find_published_recent_excludes_unpublished(db):
+    repo = BookRepository(db)
+    ids = _create_published(repo, [4, 1, 5, 2, 3])
+    repo.create(_book("draft", published=False, sort_order=0))
+
+    result = repo.find_published_recent(Constant.PUBLIC_RECENT_BOOK_LIMIT)
+
+    assert [b.book_id for b in result] == ids
 
 
 # recommended: おすすめが 0 件なら空

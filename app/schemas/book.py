@@ -18,7 +18,7 @@ class Book(BaseModel):
     comment: str | None = Field(None, description="ひと言感想")
     is_recommended: bool = Field(..., description="おすすめフラグ")
     published: bool = Field(..., description="公開フラグ")
-    sort_order: int = Field(..., description="おすすめタブの表示順")
+    sort_order: int = Field(..., description="公開ページの表示順（最近読んだ書籍・おすすめ書籍で共通）")
     tags: list[Tag] = Field(default_factory=list, description="タグの配列")
 
 
@@ -37,7 +37,7 @@ class PublicBook(BaseModel):
     cover_url: str | None = Field(None, description="表紙画像URL")
     comment: str | None = Field(None, description="ひと言感想")
     is_recommended: bool = Field(..., description="おすすめフラグ")
-    sort_order: int = Field(..., description="おすすめタブの表示順")
+    sort_order: int = Field(..., description="公開ページの表示順（最近読んだ書籍・おすすめ書籍で共通）")
     tags: list[Tag] = Field(default_factory=list, description="タグの配列")
 
 
@@ -45,7 +45,7 @@ class PublicBookListResponse(BaseModel):
     """公開書籍一覧取得成功レスポンススキーマ"""
 
     recent: list[PublicBook] = Field(
-        default_factory=list, description="最近読んだ書籍（登録の新しい順）"
+        default_factory=list, description="最近読んだ書籍（表示順の先頭 5 件）"
     )
     recommended: list[PublicBook] = Field(
         default_factory=list, description="おすすめ書籍（表示順）"
@@ -66,7 +66,9 @@ class _BookRequestBase(BaseModel):
     is_recommended: bool = Field(False, description="おすすめフラグ")
     published: bool = Field(False, description="公開フラグ")
     sort_order: int = Field(
-        0, ge=Constant.MIN_SORT_ORDER, description="おすすめタブの表示順"
+        0,
+        ge=Constant.MIN_SORT_ORDER,
+        description="公開ページの表示順（最近読んだ書籍・おすすめ書籍で共通）",
     )
     tags: list[str] = Field(default_factory=list, description="タグの配列")
 
