@@ -27,7 +27,7 @@ class BookRepository:
             select(Book)
             .options(selectinload(Book.tags))
             .where(Book.published.is_(True))
-            .order_by(Book.created_at.desc(), Book.book_id.desc())
+            .order_by(Book.sort_order.asc(), Book.book_id.asc())
             .limit(limit)
         )
         return self.db.execute(stmt).scalars().all()
