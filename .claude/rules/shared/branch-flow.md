@@ -13,3 +13,4 @@
 - 昇格の PR は**マージコミットを作る方法**でマージする（squash / rebase にしない）
 - バージョンはファイルに書かない。昇格の PR のタイトル（`release: vX.Y.Z`）とタグだけが正本
 - 作業ブランチの命名は issue-driven の規約に従う
+- `chore/conventions-sync` は conventions の bot が配布の PR に使うブランチ。Issue を持たず、手で push しない（conventions が変わるたびに作り直される）
