@@ -1,9 +1,32 @@
 from collections.abc import Sequence
 from typing import Any
-from sqlalchemy import Row, select, func, case, update, exists, delete
+from sqlalchemy import ColumnElement, Row, and_, or_, select, func, case, update, exists, delete
 from sqlalchemy.orm import Session, selectinload
 from app.models.post import Post, PostStatus
 from datetime import datetime
+
+
+def _escape_like(word: str) -> str:
+    return word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _keyword_condition(keyword: str | None) -> ColumnElement[bool] | None:
+    """keyword を空白で区切り、各語がタイトルか本文に含まれる条件（AND）を返す"""
+    if not keyword:
+        return None
+    words = keyword.split()
+    if not words:
+        return None
+    conditions = []
+    for word in words:
+        pattern = f"%{_escape_like(word)}%"
+        conditions.append(
+            or_(
+                Post.title.ilike(pattern, escape="\\"),
+                Post.content_md.ilike(pattern, escape="\\"),
+            )
+        )
+    return and_(*conditions)
 
 
 class PostRepository:
@@ -25,9 +48,10 @@ class PostRepository:
     ) -> Sequence[Post]:
         statement = select(Post).where(Post.user_id == user_id)
 
-        # keyword がある場合だけ LIKE 条件を追加
-        if keyword:
-            statement = statement.where(Post.title.like(f"%{keyword}%"))
+        # keyword がある場合だけ検索条件を追加
+        keyword_condition = _keyword_condition(keyword)
+        if keyword_condition is not None:
+            statement = statement.where(keyword_condition)
 
         if status:
             statement = statement.where(Post.status == status)
@@ -45,8 +69,9 @@ class PostRepository:
         status: PostStatus | None = None,
     ) -> int:
         stmt = select(func.count(Post.post_id)).where(Post.user_id == user_id)
-        if keyword:
-            stmt = stmt.where(Post.title.like(f"%{keyword}%"))
+        keyword_condition = _keyword_condition(keyword)
+        if keyword_condition is not None:
+            stmt = stmt.where(keyword_condition)
         if status:
             stmt = stmt.where(Post.status == status)
         return self.db.execute(stmt).scalar() or 0
@@ -150,8 +175,9 @@ class PostRepository:
             .where(Post.status == PostStatus.PUBLISHED)
         )
 
-        if keyword:
-            statement = statement.where(Post.title.like(f"%{keyword}%"))
+        keyword_condition = _keyword_condition(keyword)
+        if keyword_condition is not None:
+            statement = statement.where(keyword_condition)
 
         statement = (
             statement.order_by(Post.published_at.desc()).offset(offset).limit(limit)
@@ -167,6 +193,7 @@ class PostRepository:
         stmt = select(func.count(Post.post_id)).where(
             Post.status == PostStatus.PUBLISHED
         )
-        if keyword:
-            stmt = stmt.where(Post.title.like(f"%{keyword}%"))
+        keyword_condition = _keyword_condition(keyword)
+        if keyword_condition is not None:
+            stmt = stmt.where(keyword_condition)
         return self.db.execute(stmt).scalar() or 0
