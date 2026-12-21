@@ -187,3 +187,92 @@ def test_exists_by_slug(db, make_post):
     # 自記事を除外すると重複なし
     assert repo.exists_by_slug("hello", exclude_post_id=post.post_id) is False
     assert repo.exists_by_slug("hello", exclude_post_id=post.post_id + 1) is True
+
+
+# keyword は本文（content_md）にも当たる
+def test_keyword_search_matches_content_md(db, test_user, make_post):
+    hit = make_post(
+        "hit", title="title", status=PostStatus.PUBLISHED,
+        published_at=datetime(2024, 1, 1), content_md="本文に検索テストを含む",
+    )
+    make_post(
+        "miss", title="title", status=PostStatus.PUBLISHED,
+        published_at=datetime(2024, 2, 1), content_md="無関係な本文",
+    )
+    repo = PostRepository(db)
+
+    assert [p.post_id for p in repo.find_published_posts(0, 10, "検索テスト")] == [hit.post_id]
+    assert repo.count_published_posts("検索テスト") == 1
+    assert [
+        p.post_id for p in repo.find_posts_by_user(test_user.user_id, 0, 10, "検索テスト")
+    ] == [hit.post_id]
+    assert repo.count_posts_by_user(test_user.user_id, "検索テスト") == 1
+
+
+# 大文字・小文字を区別しない
+def test_keyword_search_case_insensitive(db, test_user, make_post):
+    title_hit = make_post("title-hit", title="React入門", created_at=datetime(2024, 1, 1))
+    body_hit = make_post(
+        "body-hit", title="title", content_md="REACT の話", created_at=datetime(2024, 2, 1)
+    )
+    make_post("miss", title="Vue入門", created_at=datetime(2024, 3, 1))
+    repo = PostRepository(db)
+
+    assert [
+        p.post_id for p in repo.find_posts_by_user(test_user.user_id, 0, 10, "react")
+    ] == [body_hit.post_id, title_hit.post_id]
+    assert repo.count_posts_by_user(test_user.user_id, "react") == 2
+
+
+# 空白（半角・全角）で区切った語をすべて含む記事だけを返す（タイトル・本文のどちらでもよい）
+def test_keyword_search_multiple_words_and(db, test_user, make_post):
+    both_title = make_post("both-title", title="python fastapi", created_at=datetime(2024, 1, 1))
+    split = make_post(
+        "split", title="python", content_md="fastapi を使う", created_at=datetime(2024, 2, 1)
+    )
+    make_post("only-python", title="python", created_at=datetime(2024, 3, 1))
+    make_post("only-fastapi", title="title", content_md="fastapi", created_at=datetime(2024, 4, 1))
+    repo = PostRepository(db)
+
+    expected = [split.post_id, both_title.post_id]
+    for keyword in ["python fastapi", "python\u3000fastapi", "  python   fastapi  "]:
+        assert [
+            p.post_id for p in repo.find_posts_by_user(test_user.user_id, 0, 10, keyword)
+        ] == expected
+        assert repo.count_posts_by_user(test_user.user_id, keyword) == 2
+
+
+# % と _ はワイルドカードではなく文字として扱う
+def test_keyword_search_escapes_wildcards(db, test_user, make_post):
+    percent = make_post("percent", title="100%達成", created_at=datetime(2024, 1, 1))
+    underscore = make_post(
+        "underscore", title="title", content_md="snake_case", created_at=datetime(2024, 2, 1)
+    )
+    backslash = make_post(
+        "backslash", title="title", content_md="C:\\path", created_at=datetime(2024, 3, 1)
+    )
+    make_post("plain", title="plain text", created_at=datetime(2024, 4, 1))
+    repo = PostRepository(db)
+
+    def ids(keyword: str) -> list[int]:
+        return [p.post_id for p in repo.find_posts_by_user(test_user.user_id, 0, 10, keyword)]
+
+    assert ids("%") == [percent.post_id]
+    assert repo.count_posts_by_user(test_user.user_id, "%") == 1
+    assert ids("_") == [underscore.post_id]
+    assert repo.count_posts_by_user(test_user.user_id, "_") == 1
+    assert ids("\\") == [backslash.post_id]
+    assert repo.count_posts_by_user(test_user.user_id, "\\") == 1
+
+
+# 空白だけの keyword では絞り込まない
+def test_keyword_search_whitespace_only(db, test_user, make_post):
+    make_post("a", status=PostStatus.PUBLISHED, published_at=datetime(2024, 1, 1))
+    make_post("b", status=PostStatus.PUBLISHED, published_at=datetime(2024, 2, 1))
+    repo = PostRepository(db)
+
+    for keyword in [" ", "\u3000", " \u3000 "]:
+        assert len(repo.find_published_posts(0, 10, keyword)) == 2
+        assert repo.count_published_posts(keyword) == 2
+        assert len(repo.find_posts_by_user(test_user.user_id, 0, 10, keyword)) == 2
+        assert repo.count_posts_by_user(test_user.user_id, keyword) == 2

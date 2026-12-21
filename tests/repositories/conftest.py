@@ -17,12 +17,13 @@ def make_post(db: Session, test_user: User):
         published_at: datetime | None = None,
         thumbnail_url: str | None = None,
         created_at: datetime | None = None,
+        content_md: str = "md",
     ) -> Post:
         post = Post(
             user_id=test_user.user_id,
             title=title,
             slug=slug,
-            content_md="md",
+            content_md=content_md,
             content_html="<p>md</p>",
             status=status,
             published_at=published_at,
